@@ -1,0 +1,79 @@
+@startuml classDiagram
+package "Shared Context" {
+class "Money" <<Value Object>> {
+-amount : BigDecimal
+-currency : Currency
+--
++add(other)
++multiply(multiplier)
+}
+
+class "Address" <<Value Object>> {
+-street : String
+-city : String
+-postalCode : String
+-country : String
+}
+}
+
+package "CRM Context" as crm {
+class "CustomerId" <<Value Object>> {
+-value : UUID
+}
+
+class "Customer" <<Aggregate Root>> {
+-id : CustomerId
+--
+-name : String
+-email : String
+-address : Address
+--
++updateContactInfo(email, address)
++updateName(name)
++getContactInfo(): String
+}
+}
+package "Sales Context" as sales {
+class "CustomerId" <<Value Object>> {
+-value : UUID
+}
+
+class "SalesOrderId" <<Value Object>> {
+-value : UUID
+}
+
+class "SalesOrder" <<Aggregate Root>> {
+-id : SalesOrderId
+--
+-customerId : CustomerId
+-currency : Currency
+-orderDate : LocalDateTime
+-items : List<SalesOrderItem>
+-totalAmount : Money
+--
++addItem(productId, quantity, unitPrice)
++calculateTotalAmount()
++getItems(): List<SalesOrderItem>
+}
+
+class "SalesOrderItem" <<Entity>> {
+-productId : ProductId
+-quantity : int
+-unitPrice : Money
+--
++calculateItemAmount()
+}
+
+class "ProductId" <<Value Object>> {
+-value : UUID
+}
+}
+Customer o--> "1" crm.CustomerId
+Customer o--> "1" Address
+SalesOrder o--> "1" SalesOrderId
+SalesOrder o--> "1" sales.CustomerId
+SalesOrder *--> "many" SalesOrderItem : manages
+SalesOrderItem o--> "1" Money
+SalesOrderItem o--> "1" ProductId
+SalesOrder o--> "1" Money
+@enduml
